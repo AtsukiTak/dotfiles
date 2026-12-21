@@ -15,6 +15,8 @@ const BINDINGS = [
   { keys: ["j"], label: "j", command: "pane.go", args: { direction: "down" }, about: "下のペイン" },
   { keys: ["k"], label: "k", command: "pane.go", args: { direction: "up" }, about: "上のペイン" },
   { keys: ["l"], label: "l", command: "pane.go", args: { direction: "right" }, about: "右のペイン" },
+  { keys: ["s"], label: "s", command: "pane.split", args: { direction: "down" }, about: "下に分割" },
+  { keys: ["v"], label: "v", command: "pane.split", args: { direction: "right" }, about: "右に分割" },
 ];
 
 // 修飾キー単体の押下ではポップアップを閉じない（ctrl-n の ctrl を押した瞬間など）。
