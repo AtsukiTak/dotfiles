@@ -1,2 +1,6 @@
 .vim/.netrwhist
 .vim/view/
+
+# herdr-app が mod フォルダに自動生成するファイル
+.config/herdr-app/mods/*/gpui-kit.d.ts
+.config/herdr-app/mods/*/jsconfig.json
