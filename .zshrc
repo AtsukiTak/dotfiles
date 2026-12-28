@@ -142,3 +142,6 @@ linux*)
   alias ls='ls -F --color'
   ;;
 esac
+
+# direnv
+eval "$(direnv hook zsh)"
