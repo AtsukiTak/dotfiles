@@ -1,7 +1,7 @@
 #!/bin/bash
 # Pure-style status line for Claude Code.
 # Layout (2 lines):
-#   line 1: <model> <effort> | ctx <bar> <used>% | 7d <bar> <used>% (<time to reset>)
+#   line 1: <model> <effort> | ctx <bar> <used>% | 5h <bar> <used>% (<reset>) | 7d <bar> <used>% (<time to reset>)
 #   line 2: <dir in blue> <branch in dim grey><dirty marker>
 # ctx is context used, 7d is the weekly rate limit used. Both are shown as a
 # 10-cell bar (one █ per 10%, ░ for the rest) plus the percentage, coloured
@@ -10,13 +10,15 @@
 input=$(cat)
 
 # Pull every field in a single jq call, separated by the unit separator (0x1f)
-IFS=$'\x1f' read -r cwd model effort ctx week reset < <(printf '%s' "$input" | jq -r '
+IFS=$'\x1f' read -r cwd model effort ctx five five_reset week reset < <(printf '%s' "$input" | jq -r '
   def used: if . == null then "" else (round | tostring) end;
   [
     (.workspace.current_dir // .cwd // ""),
     (.model.display_name // ""),
     (.effort.level // ""),
     (.context_window.used_percentage // null | used),
+    (.rate_limits.five_hour.used_percentage // null | used),
+    (.rate_limits.five_hour.resets_at // "" | tostring),
     (.rate_limits.seven_day.used_percentage // null | used),
     (.rate_limits.seven_day.resets_at // "" | tostring)
   ] | join("\u001f")')
@@ -83,21 +85,25 @@ head=""
 # "ctx <bar> <used>%"
 [ -n "$ctx" ] && add "$(gauge ctx "$ctx")"
 
-# "7d <bar> <used>% (<time to reset>)"
-if [ -n "$week" ]; then
-  remain=""
-  if [ -n "$reset" ]; then
-    secs=$(( reset - $(date +%s) ))
+# "<label> <bar> <used>% (<time to reset>)"
+limit_seg() {
+  local label="$1" pct="$2" rst="$3" remain="" secs rl
+  if [ -n "$rst" ]; then
+    secs=$(( rst - $(date +%s) ))
     [ "$secs" -lt 0 ] && secs=0
     if [ "$secs" -ge 86400 ]; then remain="$(( secs / 86400 ))d"
     elif [ "$secs" -ge 3600 ]; then remain="$(( secs / 3600 ))h"
     else remain="$(( secs / 60 ))m"
     fi
   fi
-  rl="$(gauge 7d "$week")"
+  rl="$(gauge "$label" "$pct")"
   [ -n "$remain" ] && rl="${rl} ${GREY}(${remain})${RESET}"
   add "$rl"
-fi
+}
+
+# 5h then 7d
+[ -n "$five" ] && limit_seg 5h "$five" "$five_reset"
+[ -n "$week" ] && limit_seg 7d "$week" "$reset"
 
 line2="${BLUE}${dir}${RESET}"
 if [ -n "$branch" ]; then
