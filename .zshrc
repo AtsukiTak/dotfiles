@@ -145,3 +145,7 @@ esac
 
 # direnv
 eval "$(direnv hook zsh)"
+
+# リモート接続先から、手元のMacのクリップボードにコピーする（OSC 52）
+# 例: rcopy file.txt / git diff | rcopy
+rcopy() { printf '\033]52;c;%s\a' "$(cat -- "$@" | base64 | tr -d '\n')" > /dev/tty; }
