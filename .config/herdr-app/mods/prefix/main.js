@@ -16,6 +16,10 @@ const BINDINGS = {
   j: ["pane.go", { direction: "down" }],
   k: ["pane.go", { direction: "up" }],
   l: ["pane.go", { direction: "right" }],
+  "shift-h": ["pane.swap", { direction: "left" }],
+  "shift-j": ["pane.swap", { direction: "down" }],
+  "shift-k": ["pane.swap", { direction: "up" }],
+  "shift-l": ["pane.swap", { direction: "right" }],
   s: ["pane.split", { direction: "down" }],
   v: ["pane.split", { direction: "right" }],
 };
